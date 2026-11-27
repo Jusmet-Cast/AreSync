@@ -6,6 +6,7 @@
     <Project Path="src/FitCodex.Infrastructure/FitCodex.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/FitCodex.Application.Tests/FitCodex.Application.Tests.csproj" />
     <Project Path="tests/FitCodex.Domain.Tests/FitCodex.Domain.Tests.csproj" />
   </Folder>
 </Solution>

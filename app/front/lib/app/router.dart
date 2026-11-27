@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../features/adventures/presentation/pages/adventures_page.dart';
 import '../features/coach/presentation/pages/coach_page.dart';
 import '../features/nutrition/presentation/pages/nutrition_page.dart';
+import '../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/telemetry/presentation/pages/telemetry_page.dart';
 import '../features/today/presentation/pages/today_page.dart';
@@ -81,6 +82,14 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/coach',
       builder: (BuildContext context, GoRouterState state) => const CoachPage(),
+    ),
+
+    // Fuera del shell: el onboarding ocupa la pantalla entera. Alguien que
+    // todavia no dijo quien es no tiene por que ver una barra con cinco
+    // destinos que todavia no significan nada.
+    GoRoute(
+      path: '/onboarding',
+      builder: (BuildContext context, GoRouterState state) => const OnboardingPage(),
     ),
   ],
 );
