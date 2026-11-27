@@ -4,23 +4,105 @@
 /// enums distintos para el mismo concepto y no mapeaban entre si; ahora los
 /// valores de `storage` son los mismos de los dos lados, que es lo unico que
 /// impide que una fila escrita por uno sea ilegible para el otro.
+/// Los nombres siguen el vocabulario de un profesional de la fuerza y la
+/// nutricion, no el del marketing. Decirle "hipertrofia" a lo que el gimnasio
+/// llama "ponerse grande" tiene dos efectos: el usuario aprende como funciona
+/// su cuerpo, y cuando se siente con un entrenador o un nutricionista ya
+/// hablan el mismo idioma.
 enum TrainingGoal {
-  fatLoss('fat_loss', 'Definicion'),
-  muscleGain('muscle_gain', 'Volumen'),
-  recomposition('recomposition', 'Recomposicion'),
-  endurance('endurance', 'Resistencia'),
-  mobility('mobility', 'Movilidad'),
-  performance('performance', 'Rendimiento'),
-  hybrid('hybrid', 'Hibrido'),
-  maintenance('maintenance', 'Mantenimiento'),
-  mental('mental', 'Mental');
+  fatLoss(
+    'fat_loss',
+    'Perdida de grasa',
+    'Bajar grasa corporal conservando la masa muscular que ya tenes.',
+    'Fuerza para proteger el musculo, mas actividad diaria.',
+  ),
+  hypertrophy(
+    'hypertrophy',
+    'Hipertrofia',
+    'Aumentar el tamaño del musculo. Es lo que se busca al ganar masa.',
+    '8 a 12 repeticiones, volumen alto, cerca del fallo.',
+  ),
+  maximalStrength(
+    'maximal_strength',
+    'Fuerza maxima',
+    'Mover mas carga. La mayor parte de la mejora es neural: tu sistema '
+        'nervioso aprende a reclutar mas fibras, asi que podes ganar fuerza '
+        'sin verte mas grande.',
+    '1 a 5 repeticiones, por encima del 85% de tu maximo.',
+  ),
+  power(
+    'power',
+    'Potencia',
+    'Producir fuerza rapido. No es cuanto levantas sino que tan rapido '
+        'podes aplicarlo: define un salto, un sprint o un golpe.',
+    'Cargas moderadas a maxima velocidad, mucha recuperacion.',
+  ),
+  muscularEndurance(
+    'muscular_endurance',
+    'Resistencia muscular',
+    'Sostener esfuerzo repetido. Distinta de la cardiovascular: podes tener '
+        'un corazon excelente y fallar a las 15 repeticiones.',
+    '15 repeticiones o mas, descansos cortos.',
+  ),
+  cardiovascularEndurance(
+    'cardiovascular_endurance',
+    'Resistencia cardiovascular',
+    'Mejorar tu capacidad aerobica: cuanto oxigeno podes usar y por cuanto '
+        'tiempo. Se mide con el VO2 max.',
+    'Trabajo continuo en zonas aerobicas, mas intervalos.',
+  ),
+  recomposition(
+    'recomposition',
+    'Recomposicion',
+    'Bajar grasa y ganar musculo a la vez. Mas lento que hacer una cosa por '
+        'vez, pero funciona si recien empezas o volves de un parate.',
+    'Fuerza constante, deficit chico, proteina alta.',
+  ),
+  mobility(
+    'mobility',
+    'Movilidad',
+    'Ganar amplitud de movimiento con control. No es elongar: es poder usar '
+        'ese rango con fuerza.',
+    'Rango activo, control articular, carga en posiciones extremas.',
+  ),
+  sportPerformance(
+    'sport_performance',
+    'Rendimiento deportivo',
+    'Preparacion especifica para un deporte. Lo define la demanda de ese '
+        'deporte, no una plantilla general.',
+    'Mezcla segun la disciplina, con la competencia como referencia.',
+  ),
+  maintenance(
+    'maintenance',
+    'Mantenimiento',
+    'Sostener lo que ya lograste. Es un objetivo valido, no una pausa.',
+    'Volumen suficiente para no perder, sin buscar progresion.',
+  ),
+  mental(
+    'mental',
+    'Habito y adherencia',
+    'Construir la constancia antes que el resultado.',
+    'Frecuencia por encima de intensidad.',
+  );
 
-  const TrainingGoal(this.storage, this.etiqueta);
+  const TrainingGoal(
+    this.storage,
+    this.etiqueta,
+    this.explicacion,
+    this.enfasisEntrenamiento,
+  );
 
-  /// Valor persistido. Es la clave, no lo que ve el usuario.
+  /// Valor persistido. Es la clave, no lo que ve el usuario. Tiene que
+  /// coincidir exacto con `TrainingGoals.ToStorageValue` del backend.
   final String storage;
 
+  /// Nombre profesional, el que usaria un entrenador o nutricionista.
   final String etiqueta;
+
+  /// Que significa, en castellano llano. La app enseña mientras pregunta.
+  final String explicacion;
+
+  final String enfasisEntrenamiento;
 
   static TrainingGoal desdeStorage(String valor) =>
       TrainingGoal.values.firstWhere((TrainingGoal g) => g.storage == valor);
@@ -31,17 +113,20 @@ enum TrainingGoal {
   EnergyStance get direccionPorDefecto => switch (this) {
         TrainingGoal.fatLoss => EnergyStance.deficit,
         TrainingGoal.recomposition => EnergyStance.deficit,
-        TrainingGoal.muscleGain => EnergyStance.superavit,
+        TrainingGoal.hypertrophy => EnergyStance.superavit,
         _ => EnergyStance.mantenimiento,
       };
 
   /// Objetivos donde la app NO debe asumir la direccion y tiene que
-  /// preguntarla: un hibrido puede correr en deficit o en superavit, y son
-  /// planes opuestos bajo el mismo nombre.
+  /// preguntarla. Fuerza maxima entra aca porque se puede ganar fuerza en
+  /// deficit (un powerlifter bajando de categoria), en mantenimiento o en
+  /// superavit, y son tres programas distintos.
   bool get exigeDireccionExplicita =>
-      this == TrainingGoal.hybrid ||
-      this == TrainingGoal.endurance ||
-      this == TrainingGoal.performance;
+      this == TrainingGoal.maximalStrength ||
+      this == TrainingGoal.power ||
+      this == TrainingGoal.muscularEndurance ||
+      this == TrainingGoal.cardiovascularEndurance ||
+      this == TrainingGoal.sportPerformance;
 }
 
 /// Direccion energetica del ciclo, separada del objetivo porque no todo

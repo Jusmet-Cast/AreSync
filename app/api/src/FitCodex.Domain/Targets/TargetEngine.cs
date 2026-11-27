@@ -17,7 +17,7 @@ public sealed record ObjectiveRequest
 
     /// <summary>
     /// Direccion energetica. Null toma la implicita del objetivo, que para
-    /// hibrido, resistencia y rendimiento NO existe: ahi hay que declararla.
+    /// fuerza, potencia, resistencia y rendimiento NO existe: ahi hay que declararla.
     /// </summary>
     public EnergyStance? Stance { get; init; }
 
@@ -268,10 +268,16 @@ public static class TargetEngine
             deficitPercent = Math.Min(deficitPercent, 0.10m);
         }
 
-        // Resistencia y rendimiento en deficit: el recorte se acota porque
-        // el deficit grande se come la calidad de la sesion, que es
-        // justamente lo que el usuario vino a mejorar.
-        if (request.Goal is TrainingGoal.Endurance or TrainingGoal.Performance)
+        // Objetivos de rendimiento en deficit: el recorte se acota porque un
+        // deficit profundo se come la calidad de la sesion, que es
+        // justamente lo que el usuario vino a mejorar. Fuerza maxima y
+        // potencia dependen de un sistema nervioso descansado, y eso es lo
+        // primero que cae cuando falta energia.
+        if (request.Goal is TrainingGoal.MaximalStrength
+                         or TrainingGoal.Power
+                         or TrainingGoal.CardiovascularEndurance
+                         or TrainingGoal.MuscularEndurance
+                         or TrainingGoal.SportPerformance)
         {
             deficitPercent = Math.Min(deficitPercent, 0.15m);
         }
@@ -322,13 +328,24 @@ public static class TargetEngine
             // cuando la energia escasea.
             TrainingGoal.FatLoss => (2.2m, 2.6m),
             TrainingGoal.Recomposition => (2.2m, 2.8m),
-            TrainingGoal.MuscleGain => (1.8m, 2.4m),
-            TrainingGoal.Hybrid => (2.0m, 2.4m),
-            TrainingGoal.Performance => (1.8m, 2.2m),
-            TrainingGoal.Endurance => (1.6m, 2.0m),
 
-            // Movilidad y mental no imponen demanda proteica propia: se
-            // sostiene el piso de un adulto que entrena.
+            TrainingGoal.Hypertrophy => (1.8m, 2.4m),
+
+            // Fuerza maxima y potencia: la adaptacion es neural, no de
+            // tamaño, asi que la demanda proteica es menor que en
+            // hipertrofia aunque la carga sea mas alta.
+            TrainingGoal.MaximalStrength => (1.8m, 2.2m),
+            TrainingGoal.Power => (1.8m, 2.2m),
+
+            TrainingGoal.SportPerformance => (1.8m, 2.2m),
+            TrainingGoal.MuscularEndurance => (1.6m, 2.0m),
+
+            // Resistencia cardiovascular: el volumen de trabajo degrada
+            // proteina, asi que el piso sube respecto de alguien sedentario.
+            TrainingGoal.CardiovascularEndurance => (1.6m, 2.0m),
+
+            // Movilidad, mantenimiento y habito no imponen demanda propia:
+            // se sostiene el piso de un adulto que entrena.
             _ => (1.6m, 2.0m)
         };
 
@@ -373,7 +390,7 @@ public static class TargetEngine
             _ => 12_000
         };
 
-        return goal is TrainingGoal.FatLoss or TrainingGoal.Endurance
+        return goal is TrainingGoal.FatLoss or TrainingGoal.CardiovascularEndurance
             ? baseGoal + 1_000
             : baseGoal;
     }

@@ -346,7 +346,18 @@ class PasoObjetivo extends StatelessWidget {
                   (TrainingGoal g) => RadioListTile<TrainingGoal>(
                     contentPadding: EdgeInsets.zero,
                     value: g,
-                    title: Text(g.etiqueta, style: const TextStyle(fontSize: 14)),
+                    isThreeLine: true,
+                    title: Text(
+                      g.etiqueta,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
+                    // La explicacion no es decoracion: es la parte que hace
+                    // que el usuario entienda que esta eligiendo, y que
+                    // despues pueda hablarlo con un profesional sin traducir.
+                    subtitle: Text(
+                      g.explicacion,
+                      style: const TextStyle(fontSize: 12, height: 1.4),
+                    ),
                   ),
                 )
                 .toList(),

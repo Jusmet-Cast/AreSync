@@ -117,7 +117,7 @@ public class TargetEngineTests
     [Fact]
     public void Muscle_gain_produces_a_surplus_and_maintenance_produces_neither()
     {
-        var bulk = TargetEngine.Derive(Baseline(), Request(TrainingGoal.MuscleGain), Today);
+        var bulk = TargetEngine.Derive(Baseline(), Request(TrainingGoal.Hypertrophy), Today);
         var hold = TargetEngine.Derive(Baseline(), Request(TrainingGoal.Maintenance), Today);
 
         Assert.True(bulk.DailyEnergyOffsetKcal > 0);

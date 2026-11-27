@@ -154,9 +154,14 @@ planes opuestos bajo el mismo nombre.
 | Objetivo | Dirección implícita |
 | --- | --- |
 | Pérdida de grasa, Recomposición | Déficit |
-| Ganancia muscular | Superávit |
-| Movilidad, Mantenimiento, Mental | Mantenimiento |
-| **Híbrido, Resistencia, Rendimiento** | **Ninguna — hay que declararla** |
+| Hipertrofia | Superávit |
+| Movilidad, Mantenimiento, Hábito | Mantenimiento |
+| **Fuerza máxima, Potencia, las dos resistencias, Rendimiento deportivo** | **Ninguna — hay que declararla** |
+
+> Fuerza máxima entra en la última fila por una razón concreta: se puede ganar
+> fuerza en déficit (un powerlifter bajando de categoría), en mantenimiento o
+> en superávit. Son tres programas distintos y el sistema no elige por el
+> usuario.
 
 **No se usan kcal fijas.** El offset es un porcentaje del gasto, porque
 −500 kcal es un déficit severo en alguien de 55 kg y moderado en alguien de 100 kg.
@@ -169,8 +174,11 @@ planes opuestos bajo el mismo nombre.
 
 Topes por objetivo encima de lo anterior:
 - **Recomposición**: máximo −10%. Un déficit grande y ganar músculo no conviven.
-- **Resistencia y rendimiento**: máximo −15%. El déficit profundo se come la
-  calidad de la sesión, que es justo lo que el usuario vino a mejorar.
+- **Fuerza máxima, potencia, las dos resistencias y rendimiento deportivo**:
+  máximo −15%. El déficit profundo se come la calidad de la sesión, que es
+  justo lo que esos objetivos vinieron a mejorar — y fuerza y potencia
+  dependen de un sistema nervioso descansado, que es lo primero que cae
+  cuando falta energía.
 
 **[GENERALIZADO]** — los porcentajes y los topes son nuestros.
 
@@ -206,15 +214,23 @@ multi-usuario deja de serlo:
 > Sobre su **masa magra** (72 kg) → 144 g.
 > El tejido graso no demanda proteína: la primera cifra no tiene sustento.
 
-| Objetivo | g/kg de masa magra |
-| --- | --- |
-| Pérdida de grasa (definición) | 2.2 – 2.6 |
-| Recomposición | 2.2 – 2.8 |
-| Híbrido | 2.0 – 2.4 |
-| Ganancia muscular (volumen) | 1.8 – 2.4 |
-| Rendimiento | 1.8 – 2.2 |
-| Resistencia | 1.6 – 2.0 |
-| Movilidad / Mantenimiento / Mental | 1.6 – 2.0 |
+| Objetivo | g/kg de masa magra | Por qué |
+| --- | --- | --- |
+| Recomposición | 2.2 – 2.8 | Construir y proteger a la vez |
+| Pérdida de grasa | 2.2 – 2.6 | En déficit la proteína protege la masa magra |
+| Hipertrofia | 1.8 – 2.4 | Tejido nuevo pide sustrato |
+| Fuerza máxima | 1.8 – 2.2 | La adaptación es neural, no de tamaño |
+| Potencia | 1.8 – 2.2 | Ídem fuerza máxima |
+| Rendimiento deportivo | 1.8 – 2.2 | Según demanda del deporte |
+| Resistencia muscular | 1.6 – 2.0 | — |
+| Resistencia cardiovascular | 1.6 – 2.0 | El volumen degrada proteína |
+| Movilidad / Mantenimiento / Hábito | 1.6 – 2.0 | Piso de un adulto que entrena |
+
+> **Fuerza máxima no es hipertrofia.** Son objetivos distintos aunque los dos
+> usen pesas: 1–5 repeticiones por encima del 85% contra 8–12 cerca del fallo,
+> adaptación neural contra aumento de sección transversal. Alguien puede ganar
+> mucha fuerza sin verse más grande. Colapsarlos en "ganar músculo" produce
+> programas que no sirven para ninguno de los dos.
 
 **[GENERALIZADO]** — el anclaje a masa magra y los rangos por objetivo.
 En déficit la proteína sube: es lo que protege la masa magra cuando falta energía.

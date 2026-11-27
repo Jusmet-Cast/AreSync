@@ -15,7 +15,7 @@ public class TrainingGoalTests
     [Theory]
     [InlineData(TrainingGoal.FatLoss, EnergyStance.Deficit)]
     [InlineData(TrainingGoal.Recomposition, EnergyStance.Deficit)]
-    [InlineData(TrainingGoal.MuscleGain, EnergyStance.Surplus)]
+    [InlineData(TrainingGoal.Hypertrophy, EnergyStance.Surplus)]
     [InlineData(TrainingGoal.Mobility, EnergyStance.Maintenance)]
     [InlineData(TrainingGoal.Mental, EnergyStance.Maintenance)]
     [InlineData(TrainingGoal.Maintenance, EnergyStance.Maintenance)]
@@ -23,20 +23,20 @@ public class TrainingGoalTests
         Assert.Equal(expected, goal.DefaultStance());
 
     [Theory]
-    [InlineData(TrainingGoal.Hybrid)]
-    [InlineData(TrainingGoal.Endurance)]
-    [InlineData(TrainingGoal.Performance)]
+    [InlineData(TrainingGoal.MaximalStrength)]
+    [InlineData(TrainingGoal.CardiovascularEndurance)]
+    [InlineData(TrainingGoal.SportPerformance)]
     public void Goals_that_do_not_imply_a_direction_demand_one(TrainingGoal goal) =>
         Assert.True(goal.RequiresExplicitStance());
 
     [Fact]
     public void An_arc_with_an_ambiguous_goal_cannot_be_created_without_a_stance()
     {
-        // Un hibrido puede ser "fuerza + resistencia bajando grasa" o
-        // "fuerza + resistencia ganando masa". Son planes opuestos bajo el
-        // mismo nombre: adivinar uno es prescribir lo que nadie pidio.
+        // Fuerza maxima se puede ganar en deficit (un powerlifter bajando
+        // de categoria), en mantenimiento o en superavit. Son tres
+        // programas distintos: adivinar uno es prescribir lo que nadie pidio.
         var exception = Assert.Throws<ArgumentException>(() =>
-            new Arc(Guid.NewGuid(), "Hibrido", TrainingGoal.Hybrid, Today, Today.AddDays(90)));
+            new Arc(Guid.NewGuid(), "Fuerza", TrainingGoal.MaximalStrength, Today, Today.AddDays(90)));
 
         Assert.Contains("direccion energetica", exception.Message);
     }
@@ -46,14 +46,14 @@ public class TrainingGoalTests
     {
         var cutting = TargetEngine.Derive(Baseline(), new ObjectiveRequest
         {
-            Goal = TrainingGoal.Hybrid,
+            Goal = TrainingGoal.MaximalStrength,
             ActivityLevel = ActivityLevel.ModeratelyActive,
             Stance = EnergyStance.Deficit
         }, Today);
 
         var building = TargetEngine.Derive(Baseline(), new ObjectiveRequest
         {
-            Goal = TrainingGoal.Hybrid,
+            Goal = TrainingGoal.MaximalStrength,
             ActivityLevel = ActivityLevel.ModeratelyActive,
             Stance = EnergyStance.Surplus
         }, Today);
@@ -82,7 +82,7 @@ public class TrainingGoalTests
         // justamente lo que el usuario de resistencia vino a mejorar.
         var endurance = TargetEngine.Derive(Baseline(), new ObjectiveRequest
         {
-            Goal = TrainingGoal.Endurance,
+            Goal = TrainingGoal.CardiovascularEndurance,
             ActivityLevel = ActivityLevel.VeryActive,
             Stance = EnergyStance.Deficit,
             Aggressiveness = Aggressiveness.Aggressive

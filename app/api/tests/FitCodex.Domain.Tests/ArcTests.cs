@@ -6,7 +6,7 @@ namespace FitCodex.Domain.Tests;
 public class ArcTests
 {
     private static Arc NewArc(DateOnly start) =>
-        new(Guid.NewGuid(), "Winter Arc", TrainingGoal.Hybrid, start, start.AddDays(140), EnergyStance.Maintenance);
+        new(Guid.NewGuid(), "Winter Arc", TrainingGoal.MaximalStrength, start, start.AddDays(140), EnergyStance.Maintenance);
 
     [Fact]
     public void Arc_cannot_end_before_it_starts()

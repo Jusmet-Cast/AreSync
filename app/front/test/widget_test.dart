@@ -28,7 +28,7 @@ void main() {
 
     test('un objetivo ambiguo exige que se declare la direccion', () {
       final OnboardingDraft draft = OnboardingDraft()
-        ..objetivo = TrainingGoal.hybrid
+        ..objetivo = TrainingGoal.maximalStrength
         ..nivelActividad = NivelActividad.moderado;
 
       expect(draft.objetivoListo, isFalse);

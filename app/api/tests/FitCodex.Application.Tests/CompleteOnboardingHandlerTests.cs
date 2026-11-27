@@ -51,7 +51,7 @@ public class CompleteOnboardingHandlerTests
     public void An_ambiguous_goal_must_be_asked_not_assumed()
     {
         var exception = Assert.Throws<InvalidOperationException>(() =>
-            _handler.Handle(Submission(goal: TrainingGoal.Hybrid), Today));
+            _handler.Handle(Submission(goal: TrainingGoal.MaximalStrength), Today));
 
         Assert.Contains("no asumirla", exception.Message);
     }
@@ -164,10 +164,10 @@ public class CompleteOnboardingHandlerTests
     }
 
     [Fact]
-    public void A_hybrid_goal_with_a_declared_stance_goes_through()
+    public void A_goal_without_an_implied_direction_goes_through_once_declared()
     {
         var result = _handler.Handle(
-            Submission(goal: TrainingGoal.Hybrid, stance: EnergyStance.Deficit),
+            Submission(goal: TrainingGoal.MaximalStrength, stance: EnergyStance.Deficit),
             Today);
 
         Assert.True(result.PrescribedAutomatically);

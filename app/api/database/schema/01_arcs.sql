@@ -14,10 +14,14 @@ CREATE TABLE arcs.Arc (
 
     -- Objetivo del ciclo. Enum unico de todo el sistema: el motor de targets
     -- lee este mismo valor, no uno paralelo.
-    Goal                VARCHAR(20)      NOT NULL
+    -- Vocabulario profesional: fuerza maxima, potencia e hipertrofia son
+    -- objetivos distintos aunque los tres usen pesas, y resistencia muscular
+    -- no es lo mismo que cardiovascular.
+    Goal                VARCHAR(30)      NOT NULL
         CONSTRAINT CK_Arc_Goal CHECK (Goal IN (
-            'fat_loss', 'muscle_gain', 'recomposition', 'endurance',
-            'mobility', 'performance', 'hybrid', 'maintenance', 'mental'
+            'fat_loss', 'hypertrophy', 'maximal_strength', 'power',
+            'muscular_endurance', 'cardiovascular_endurance', 'recomposition',
+            'mobility', 'sport_performance', 'maintenance', 'mental'
         )),
 
     -- Direccion energetica, separada del objetivo porque no todo objetivo la
