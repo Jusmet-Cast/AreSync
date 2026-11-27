@@ -1,3 +1,5 @@
+using FitCodex.Domain.Goals;
+
 namespace FitCodex.Domain.Arcs;
 
 /// <summary>
@@ -19,9 +21,10 @@ public sealed class Arc
     public Arc(
         Guid userId,
         string name,
-        ArcType type,
+        TrainingGoal goal,
         DateOnly startDate,
         DateOnly endDate,
+        EnergyStance? stance = null,
         string? shortDescription = null)
     {
         if (endDate <= startDate)
@@ -29,10 +32,19 @@ public sealed class Arc
             throw new ArgumentException("El fin del arc tiene que ser posterior a su inicio.", nameof(endDate));
         }
 
+        if (stance is null && goal.RequiresExplicitStance())
+        {
+            throw new ArgumentException(
+                $"El objetivo {goal} no implica una direccion energetica: hay que declararla. " +
+                "Un hibrido puede correr en deficit o en superavit, y son planes opuestos.",
+                nameof(stance));
+        }
+
         Id = Guid.NewGuid();
         UserId = userId;
         Name = name;
-        Type = type;
+        Goal = goal;
+        Stance = stance ?? goal.DefaultStance();
         Status = ArcStatus.Planned;
         StartDate = startDate;
         EndDate = endDate;
@@ -42,7 +54,14 @@ public sealed class Arc
     public Guid Id { get; private set; }
     public Guid UserId { get; private set; }
     public string Name { get; private set; } = string.Empty;
-    public ArcType Type { get; private set; }
+    public TrainingGoal Goal { get; private set; }
+
+    /// <summary>
+    /// Direccion energetica del ciclo. Se guarda aunque se haya derivado del
+    /// objetivo: si mañana cambia el default, los arcs ya creados tienen que
+    /// seguir corriendo con lo que se les prometio.
+    /// </summary>
+    public EnergyStance Stance { get; private set; }
     public ArcStatus Status { get; private set; }
     public DateOnly StartDate { get; private set; }
     public DateOnly EndDate { get; private set; }

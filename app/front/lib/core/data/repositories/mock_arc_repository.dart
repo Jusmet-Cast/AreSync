@@ -16,7 +16,8 @@ class MockArcRepository implements ArcRepository {
   static final Arc _arcDeEjemplo = Arc(
     id: 'arc-ejemplo-1',
     nombre: 'Mi primer Arc',
-    tipo: ArcType.hybrid,
+    objetivo: TrainingGoal.recomposition,
+    direccion: EnergyStance.deficit,
     estado: ArcStatus.activo,
     fechaInicio: DateTime.now().subtract(const Duration(days: 28)),
     fechaFin: DateTime.now().add(const Duration(days: 84)),

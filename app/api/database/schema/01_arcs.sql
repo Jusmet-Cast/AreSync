@@ -12,10 +12,20 @@ CREATE TABLE arcs.Arc (
     UserId              UNIQUEIDENTIFIER NOT NULL,
     Name                VARCHAR(120)     NOT NULL,
 
-    ArcType             VARCHAR(20)      NOT NULL
-        CONSTRAINT CK_Arc_Type CHECK (ArcType IN (
-            'recomp', 'bulk', 'cut', 'hybrid', 'endurance', 'mental'
+    -- Objetivo del ciclo. Enum unico de todo el sistema: el motor de targets
+    -- lee este mismo valor, no uno paralelo.
+    Goal                VARCHAR(20)      NOT NULL
+        CONSTRAINT CK_Arc_Goal CHECK (Goal IN (
+            'fat_loss', 'muscle_gain', 'recomposition', 'endurance',
+            'mobility', 'performance', 'hybrid', 'maintenance', 'mental'
         )),
+
+    -- Direccion energetica, separada del objetivo porque no todo objetivo la
+    -- implica: un arc de movilidad o de resistencia puede correr en deficit,
+    -- superavit o mantenimiento. Se persiste aunque se haya derivado, para
+    -- que un cambio futuro del default no reescriba arcs ya en curso.
+    Stance              VARCHAR(15)      NOT NULL
+        CONSTRAINT CK_Arc_Stance CHECK (Stance IN ('deficit', 'maintenance', 'surplus')),
 
     Status              VARCHAR(20)      NOT NULL CONSTRAINT DF_Arc_Status DEFAULT 'planned'
         CONSTRAINT CK_Arc_Status CHECK (Status IN ('planned', 'active', 'completed')),

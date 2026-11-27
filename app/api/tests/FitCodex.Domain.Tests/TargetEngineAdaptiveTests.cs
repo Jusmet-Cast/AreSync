@@ -1,3 +1,4 @@
+using FitCodex.Domain.Goals;
 using FitCodex.Domain.Energy;
 using FitCodex.Domain.Profiles;
 using FitCodex.Domain.Targets;
@@ -13,7 +14,7 @@ public class TargetEngineAdaptiveTests
 
     private static ObjectiveRequest Request() => new()
     {
-        Objective = TrainingObjective.FatLoss,
+        Goal = TrainingGoal.FatLoss,
         ActivityLevel = ActivityLevel.ModeratelyActive
     };
 
@@ -107,7 +108,7 @@ public class TargetEngineAdaptiveTests
             baseline,
             new ObjectiveRequest
             {
-                Objective = TrainingObjective.FatLoss,
+                Goal = TrainingGoal.FatLoss,
                 ActivityLevel = ActivityLevel.LightlyActive
             },
             Today,

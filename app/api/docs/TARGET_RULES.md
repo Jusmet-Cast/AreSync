@@ -100,17 +100,36 @@ merecen la misma confianza.
 
 ## 3. Déficit y superávit
 
+**La dirección energética no la decide el objetivo, la decide el `stance`.**
+
+No todo objetivo implica una dirección: un ciclo de movilidad, de resistencia
+o híbrido puede correr en déficit, en superávit o en mantenimiento. Para esos
+tres el sistema **no asume** — exige que se declare, porque un híbrido "fuerza
++ resistencia bajando grasa" y uno "fuerza + resistencia ganando masa" son
+planes opuestos bajo el mismo nombre.
+
+| Objetivo | Dirección implícita |
+| --- | --- |
+| Pérdida de grasa, Recomposición | Déficit |
+| Ganancia muscular | Superávit |
+| Movilidad, Mantenimiento, Mental | Mantenimiento |
+| **Híbrido, Resistencia, Rendimiento** | **Ninguna — hay que declararla** |
+
 **No se usan kcal fijas.** El offset es un porcentaje del gasto, porque
 −500 kcal es un déficit severo en alguien de 55 kg y moderado en alguien de 100 kg.
 
-| Objetivo | Conservador | Moderado | Agresivo |
+| Dirección | Conservador | Moderado | Agresivo |
 | --- | --- | --- | --- |
-| Pérdida de grasa | −10% | −20% | −25% |
-| Recomposición | −10% | −10% | −10% (tope) |
-| Ganancia muscular | +5% | +10% | +15% |
-| Mantenimiento / rendimiento | 0 | 0 | 0 |
+| Déficit | −10% | −20% | −25% |
+| Superávit | +5% | +10% | +15% |
+| Mantenimiento | 0 | 0 | 0 |
 
-**[GENERALIZADO]** — los porcentajes son nuestros.
+Topes por objetivo encima de lo anterior:
+- **Recomposición**: máximo −10%. Un déficit grande y ganar músculo no conviven.
+- **Resistencia y rendimiento**: máximo −15%. El déficit profundo se come la
+  calidad de la sesión, que es justo lo que el usuario vino a mejorar.
+
+**[GENERALIZADO]** — los porcentajes y los topes son nuestros.
 
 ### Topes de seguridad que recortan lo anterior
 
@@ -146,11 +165,13 @@ multi-usuario deja de serlo:
 
 | Objetivo | g/kg de masa magra |
 | --- | --- |
-| Pérdida de grasa | 2.2 – 2.6 |
+| Pérdida de grasa (definición) | 2.2 – 2.6 |
 | Recomposición | 2.2 – 2.8 |
-| Ganancia muscular | 1.8 – 2.4 |
+| Híbrido | 2.0 – 2.4 |
+| Ganancia muscular (volumen) | 1.8 – 2.4 |
 | Rendimiento | 1.8 – 2.2 |
-| Mantenimiento | 1.6 – 2.0 |
+| Resistencia | 1.6 – 2.0 |
+| Movilidad / Mantenimiento / Mental | 1.6 – 2.0 |
 
 **[GENERALIZADO]** — el anclaje a masa magra y los rangos por objetivo.
 En déficit la proteína sube: es lo que protege la masa magra cuando falta energía.

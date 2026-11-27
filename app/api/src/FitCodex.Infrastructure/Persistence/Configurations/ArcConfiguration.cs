@@ -1,4 +1,5 @@
 using FitCodex.Domain.Arcs;
+using FitCodex.Domain.Goals;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -19,13 +20,19 @@ public sealed class ArcConfiguration : IEntityTypeConfiguration<Arc>
         builder.Property(a => a.Name).HasMaxLength(120).IsRequired();
 
         // Los enums se guardan como el mismo texto que valida el CHECK del
-        // DDL ('recomp', 'active', ...), no como int: una fila tiene que ser
-        // legible desde SSMS sin tener el codigo C# al lado.
-        builder.Property(a => a.Type)
+        // DDL ('fat_loss', 'active', ...), no como int: una fila tiene que
+        // ser legible desde SSMS sin tener el codigo C# al lado.
+        builder.Property(a => a.Goal)
             .HasMaxLength(20)
             .HasConversion(
+                v => v.ToStorageValue(),
+                v => TrainingGoals.FromStorageValue(v));
+
+        builder.Property(a => a.Stance)
+            .HasMaxLength(15)
+            .HasConversion(
                 v => v.ToString().ToLowerInvariant(),
-                v => Enum.Parse<ArcType>(v, ignoreCase: true));
+                v => Enum.Parse<EnergyStance>(v, ignoreCase: true));
 
         builder.Property(a => a.Status)
             .HasMaxLength(20)

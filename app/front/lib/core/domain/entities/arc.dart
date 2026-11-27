@@ -1,23 +1,62 @@
-/// Que tipo de ciclo es. Determina que metas tienen sentido mostrar y que
-/// prioriza el coach: un `cut` no lee igual un deficit alto que un `bulk`.
-enum ArcType {
-  recomp,
-  bulk,
-  cut,
-  hybrid,
-  endurance,
-  mental;
+/// Que persigue el usuario en este ciclo.
+///
+/// Espejo exacto de `TrainingGoal` en el backend (app/api). Antes habia dos
+/// enums distintos para el mismo concepto y no mapeaban entre si; ahora los
+/// valores de `storage` son los mismos de los dos lados, que es lo unico que
+/// impide que una fila escrita por uno sea ilegible para el otro.
+enum TrainingGoal {
+  fatLoss('fat_loss', 'Definicion'),
+  muscleGain('muscle_gain', 'Volumen'),
+  recomposition('recomposition', 'Recomposicion'),
+  endurance('endurance', 'Resistencia'),
+  mobility('mobility', 'Movilidad'),
+  performance('performance', 'Rendimiento'),
+  hybrid('hybrid', 'Hibrido'),
+  maintenance('maintenance', 'Mantenimiento'),
+  mental('mental', 'Mental');
 
-  /// Texto tal como vive en el select "Tipo" de Routes of Arcs en Notion.
-  /// No se traduce: es el valor que el sistema agentico ya escribe ahi.
-  String get nombreNotion => switch (this) {
-        ArcType.recomp => 'Recomp Arc',
-        ArcType.bulk => 'Bulk Arc',
-        ArcType.cut => 'Cut Arc',
-        ArcType.hybrid => 'Hybrid Arc',
-        ArcType.endurance => 'Endurance Arc',
-        ArcType.mental => 'Mental Arc',
+  const TrainingGoal(this.storage, this.etiqueta);
+
+  /// Valor persistido. Es la clave, no lo que ve el usuario.
+  final String storage;
+
+  final String etiqueta;
+
+  static TrainingGoal desdeStorage(String valor) =>
+      TrainingGoal.values.firstWhere((TrainingGoal g) => g.storage == valor);
+
+  /// Direccion energetica implicita. Los objetivos que no implican ninguna
+  /// devuelven `mantenimiento`, que es la opcion que no empuja al usuario a
+  /// ningun lado sin que lo haya decidido.
+  EnergyStance get direccionPorDefecto => switch (this) {
+        TrainingGoal.fatLoss => EnergyStance.deficit,
+        TrainingGoal.recomposition => EnergyStance.deficit,
+        TrainingGoal.muscleGain => EnergyStance.superavit,
+        _ => EnergyStance.mantenimiento,
       };
+
+  /// Objetivos donde la app NO debe asumir la direccion y tiene que
+  /// preguntarla: un hibrido puede correr en deficit o en superavit, y son
+  /// planes opuestos bajo el mismo nombre.
+  bool get exigeDireccionExplicita =>
+      this == TrainingGoal.hybrid ||
+      this == TrainingGoal.endurance ||
+      this == TrainingGoal.performance;
+}
+
+/// Direccion energetica del ciclo, separada del objetivo porque no todo
+/// objetivo la implica.
+enum EnergyStance {
+  deficit('deficit'),
+  mantenimiento('maintenance'),
+  superavit('surplus');
+
+  const EnergyStance(this.storage);
+
+  final String storage;
+
+  static EnergyStance desdeStorage(String valor) =>
+      EnergyStance.values.firstWhere((EnergyStance s) => s.storage == valor);
 }
 
 /// Estado del ciclo. Solo puede haber un Arc en `activo` a la vez: el resto
@@ -77,7 +116,8 @@ class Arc {
   const Arc({
     required this.id,
     required this.nombre,
-    required this.tipo,
+    required this.objetivo,
+    required this.direccion,
     required this.estado,
     required this.fechaInicio,
     required this.fechaFin,
@@ -92,7 +132,12 @@ class Arc {
 
   final String id;
   final String nombre;
-  final ArcType tipo;
+  final TrainingGoal objetivo;
+
+  /// Se guarda aunque se haya derivado del objetivo: si cambia el default,
+  /// los arcs en curso siguen con lo que se les prometio.
+  final EnergyStance direccion;
+
   final ArcStatus estado;
   final DateTime fechaInicio;
   final DateTime fechaFin;

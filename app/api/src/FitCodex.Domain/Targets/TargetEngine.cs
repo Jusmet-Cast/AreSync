@@ -1,4 +1,5 @@
 using FitCodex.Domain.Energy;
+using FitCodex.Domain.Goals;
 using FitCodex.Domain.Profiles;
 
 namespace FitCodex.Domain.Targets;
@@ -10,9 +11,18 @@ namespace FitCodex.Domain.Targets;
 /// </summary>
 public sealed record ObjectiveRequest
 {
-    public required TrainingObjective Objective { get; init; }
+    public required TrainingGoal Goal { get; init; }
     public required ActivityLevel ActivityLevel { get; init; }
+
+    /// <summary>
+    /// Direccion energetica. Null toma la implicita del objetivo, que para
+    /// hibrido, resistencia y rendimiento NO existe: ahi hay que declararla.
+    /// </summary>
+    public EnergyStance? Stance { get; init; }
+
     public Aggressiveness Aggressiveness { get; init; } = Aggressiveness.Moderate;
+
+    public EnergyStance ResolvedStance => Stance ?? Goal.DefaultStance();
 
     /// <summary>Peso o grasa corporal a la que se quiere llegar, si la declaro.</summary>
     public decimal? TargetWeightKg { get; init; }
@@ -101,7 +111,7 @@ public static class TargetEngine
             constraints.Add(TargetConstraint.MetabolicFloor);
         }
 
-        var protein = ProteinTarget(baseline, request.Objective);
+        var protein = ProteinTarget(baseline, request.Goal);
         var fat = FatTarget(targetKcal);
         var carbs = CarbTarget(targetKcal, protein, fat);
 
@@ -125,7 +135,7 @@ public static class TargetEngine
             ProteinG = protein,
             FatG = fat,
             CarbsG = carbs,
-            DailyStepGoal = StepGoal(request.ActivityLevel, request.Objective),
+            DailyStepGoal = StepGoal(request.ActivityLevel, request.Goal),
             SleepScoreGoal = 80,
             ExpectedWeeklyWeightChangeKg = weeklyChange,
 
@@ -152,12 +162,14 @@ public static class TargetEngine
         decimal maintenance,
         List<TargetConstraint> constraints)
     {
-        if (request.Objective is TrainingObjective.Maintenance or TrainingObjective.Performance)
+        // La direccion la decide el stance, no el objetivo: un arc de
+        // resistencia o de movilidad puede correr en cualquiera de las tres.
+        if (request.ResolvedStance is EnergyStance.Maintenance)
         {
             return 0;
         }
 
-        if (request.Objective is TrainingObjective.MuscleGain)
+        if (request.ResolvedStance is EnergyStance.Surplus)
         {
             // El superavit se mide en porcentaje del gasto y no en kcal fijas:
             // 300 kcal sobre 1.800 es otra cosa que sobre 3.200. Mas alla de
@@ -192,9 +204,17 @@ public static class TargetEngine
 
         // Recomposicion es un deficit leve por definicion: un deficit grande
         // y ganar musculo a la vez no conviven.
-        if (request.Objective == TrainingObjective.Recomposition)
+        if (request.Goal == TrainingGoal.Recomposition)
         {
             deficitPercent = Math.Min(deficitPercent, 0.10m);
+        }
+
+        // Resistencia y rendimiento en deficit: el recorte se acota porque
+        // el deficit grande se come la calidad de la sesion, que es
+        // justamente lo que el usuario vino a mejorar.
+        if (request.Goal is TrainingGoal.Endurance or TrainingGoal.Performance)
+        {
+            deficitPercent = Math.Min(deficitPercent, 0.15m);
         }
 
         // Cuanta mas grasa de reserva hay, mas agresivo se tolera; cuanta
@@ -233,18 +253,23 @@ public static class TargetEngine
     /// sustento fisiologico porque el tejido graso no demanda proteina. Sobre
     /// su masa magra (72 kg) da 144 g, que si es una prescripcion real.
     /// </summary>
-    private static TargetRange ProteinTarget(BodyComposition baseline, TrainingObjective objective)
+    private static TargetRange ProteinTarget(BodyComposition baseline, TrainingGoal goal)
     {
         var leanMass = baseline.EstimatedLeanMassKg;
 
-        var (minPerKg, maxPerKg) = objective switch
+        var (minPerKg, maxPerKg) = goal switch
         {
             // En deficit la proteina sube: es lo que protege la masa magra
             // cuando la energia escasea.
-            TrainingObjective.FatLoss => (2.2m, 2.6m),
-            TrainingObjective.Recomposition => (2.2m, 2.8m),
-            TrainingObjective.MuscleGain => (1.8m, 2.4m),
-            TrainingObjective.Performance => (1.8m, 2.2m),
+            TrainingGoal.FatLoss => (2.2m, 2.6m),
+            TrainingGoal.Recomposition => (2.2m, 2.8m),
+            TrainingGoal.MuscleGain => (1.8m, 2.4m),
+            TrainingGoal.Hybrid => (2.0m, 2.4m),
+            TrainingGoal.Performance => (1.8m, 2.2m),
+            TrainingGoal.Endurance => (1.6m, 2.0m),
+
+            // Movilidad y mental no imponen demanda proteica propia: se
+            // sostiene el piso de un adulto que entrena.
             _ => (1.6m, 2.0m)
         };
 
@@ -279,7 +304,7 @@ public static class TargetEngine
     /// sedentario no se le exige 10.000 el primer dia: se le pide el escalon
     /// siguiente, que es el que se sostiene.
     /// </summary>
-    private static int StepGoal(ActivityLevel level, TrainingObjective objective)
+    private static int StepGoal(ActivityLevel level, TrainingGoal goal)
     {
         var baseGoal = level switch
         {
@@ -289,7 +314,7 @@ public static class TargetEngine
             _ => 12_000
         };
 
-        return objective == TrainingObjective.FatLoss
+        return goal is TrainingGoal.FatLoss or TrainingGoal.Endurance
             ? baseGoal + 1_000
             : baseGoal;
     }

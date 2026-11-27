@@ -108,6 +108,10 @@ Cada uno verificado en vivo, no asumido:
   señal) y tiene que poder generar el id antes de sincronizar.
 - **Un solo arc activo por usuario**, garantizado por índice filtrado: toda la
   app resuelve "el arc activo" en singular.
+- **Un solo enum de objetivo** (`Arc.Goal`) para backend, cliente y base. Antes
+  eran dos (`ArcType` para el ciclo, `TrainingObjective` para la nutrición) con
+  valores que no mapeaban entre sí. `Arc.Stance` va aparte porque movilidad,
+  resistencia e híbrido no implican dirección energética.
 - **El catálogo es mutable, la bitácora no.** `ExercisePrescription` se
   reescribe cada semana; `ExerciseLog` es el hecho de lo que pasó ese día.
 - **Un ejercicio no se borra**, se desactiva (`Exercise.IsActive = 0`): su

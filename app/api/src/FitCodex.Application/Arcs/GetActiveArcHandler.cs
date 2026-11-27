@@ -1,4 +1,4 @@
-using FitCodex.Domain.Arcs;
+using FitCodex.Domain.Goals;
 
 namespace FitCodex.Application.Arcs;
 
@@ -21,7 +21,8 @@ public sealed class GetActiveArcHandler(IArcRepository arcs)
         return new ActiveArcResult(
             arc.Id,
             arc.Name,
-            arc.Type,
+            arc.Goal,
+            arc.Stance,
             arc.StartDate,
             arc.EndDate,
             arc.DurationDays,
@@ -35,7 +36,8 @@ public sealed class GetActiveArcHandler(IArcRepository arcs)
 public sealed record ActiveArcResult(
     Guid Id,
     string Name,
-    ArcType Type,
+    TrainingGoal Goal,
+    EnergyStance Stance,
     DateOnly StartDate,
     DateOnly EndDate,
     int DurationDays,

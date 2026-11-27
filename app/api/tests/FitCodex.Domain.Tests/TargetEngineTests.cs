@@ -1,3 +1,4 @@
+using FitCodex.Domain.Goals;
 using FitCodex.Domain.Profiles;
 using FitCodex.Domain.Targets;
 
@@ -17,10 +18,10 @@ public class TargetEngineTests
         new(weightKg, heightCm, sex, age, method, Today, bodyFat);
 
     private static ObjectiveRequest Request(
-        TrainingObjective objective = TrainingObjective.FatLoss,
+        TrainingGoal goal = TrainingGoal.FatLoss,
         Aggressiveness aggressiveness = Aggressiveness.Moderate,
         ActivityLevel activity = ActivityLevel.ModeratelyActive) =>
-        new() { Objective = objective, ActivityLevel = activity, Aggressiveness = aggressiveness };
+        new() { Goal = goal, ActivityLevel = activity, Aggressiveness = aggressiveness };
 
     [Fact]
     public void Two_users_with_the_same_objective_get_different_targets()
@@ -51,7 +52,7 @@ public class TargetEngineTests
     {
         var target = TargetEngine.Derive(
             Baseline(bodyFat: 7, sex: BiologicalSex.Male),
-            Request(TrainingObjective.FatLoss, Aggressiveness.Aggressive),
+            Request(TrainingGoal.FatLoss, Aggressiveness.Aggressive),
             Today);
 
         Assert.Equal(0, target.DailyEnergyOffsetKcal);
@@ -65,12 +66,12 @@ public class TargetEngineTests
         // 13% es piso para una mujer y margen de sobra para un hombre.
         var female = TargetEngine.Derive(
             Baseline(sex: BiologicalSex.Female, bodyFat: 13),
-            Request(TrainingObjective.FatLoss),
+            Request(TrainingGoal.FatLoss),
             Today);
 
         var male = TargetEngine.Derive(
             Baseline(sex: BiologicalSex.Male, bodyFat: 13),
-            Request(TrainingObjective.FatLoss),
+            Request(TrainingGoal.FatLoss),
             Today);
 
         Assert.Equal(0, female.DailyEnergyOffsetKcal);
@@ -87,7 +88,7 @@ public class TargetEngineTests
 
         var target = TargetEngine.Derive(
             baseline,
-            Request(TrainingObjective.FatLoss, Aggressiveness.Aggressive, ActivityLevel.Sedentary),
+            Request(TrainingGoal.FatLoss, Aggressiveness.Aggressive, ActivityLevel.Sedentary),
             Today);
 
         Assert.True(target.TargetKcal >= baseline.BasalMetabolicRateKcal);
@@ -98,7 +99,7 @@ public class TargetEngineTests
     {
         var target = TargetEngine.Derive(
             Baseline(weightKg: 60, bodyFat: 25),
-            Request(TrainingObjective.FatLoss, Aggressiveness.Aggressive),
+            Request(TrainingGoal.FatLoss, Aggressiveness.Aggressive),
             Today);
 
         Assert.True(Math.Abs(target.ExpectedWeeklyWeightChangeKg) <= 0.60m);
@@ -107,8 +108,8 @@ public class TargetEngineTests
     [Fact]
     public void Recomposition_never_runs_a_steep_deficit()
     {
-        var recomp = TargetEngine.Derive(Baseline(), Request(TrainingObjective.Recomposition, Aggressiveness.Aggressive), Today);
-        var cut = TargetEngine.Derive(Baseline(), Request(TrainingObjective.FatLoss, Aggressiveness.Aggressive), Today);
+        var recomp = TargetEngine.Derive(Baseline(), Request(TrainingGoal.Recomposition, Aggressiveness.Aggressive), Today);
+        var cut = TargetEngine.Derive(Baseline(), Request(TrainingGoal.FatLoss, Aggressiveness.Aggressive), Today);
 
         Assert.True(recomp.DailyEnergyOffsetKcal > cut.DailyEnergyOffsetKcal);
     }
@@ -116,8 +117,8 @@ public class TargetEngineTests
     [Fact]
     public void Muscle_gain_produces_a_surplus_and_maintenance_produces_neither()
     {
-        var bulk = TargetEngine.Derive(Baseline(), Request(TrainingObjective.MuscleGain), Today);
-        var hold = TargetEngine.Derive(Baseline(), Request(TrainingObjective.Maintenance), Today);
+        var bulk = TargetEngine.Derive(Baseline(), Request(TrainingGoal.MuscleGain), Today);
+        var hold = TargetEngine.Derive(Baseline(), Request(TrainingGoal.Maintenance), Today);
 
         Assert.True(bulk.DailyEnergyOffsetKcal > 0);
         Assert.Equal(0, hold.DailyEnergyOffsetKcal);

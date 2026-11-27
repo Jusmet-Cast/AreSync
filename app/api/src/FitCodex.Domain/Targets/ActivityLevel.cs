@@ -1,20 +1,6 @@
 namespace FitCodex.Domain.Targets;
 
 /// <summary>
-/// Que persigue el usuario. Es lo que la conversacion de onboarding tiene que
-/// resolver antes de que el sistema pueda fijar un solo numero: el mismo
-/// cuerpo con el mismo punto de partida necesita targets opuestos segun esto.
-/// </summary>
-public enum TrainingObjective
-{
-    FatLoss,
-    MuscleGain,
-    Recomposition,
-    Performance,
-    Maintenance
-}
-
-/// <summary>
 /// Cuanta prisa acepta el usuario. No es cosmetico: define el tamaño del
 /// deficit o superavit, y con el, cuanto musculo se arriesga a perder o
 /// cuanta grasa a ganar.

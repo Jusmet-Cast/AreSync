@@ -1,3 +1,4 @@
+using FitCodex.Domain.Goals;
 using FitCodex.Domain.Arcs;
 
 namespace FitCodex.Domain.Tests;
@@ -5,7 +6,7 @@ namespace FitCodex.Domain.Tests;
 public class ArcTests
 {
     private static Arc NewArc(DateOnly start) =>
-        new(Guid.NewGuid(), "Winter Arc", ArcType.Hybrid, start, start.AddDays(140));
+        new(Guid.NewGuid(), "Winter Arc", TrainingGoal.Hybrid, start, start.AddDays(140), EnergyStance.Maintenance);
 
     [Fact]
     public void Arc_cannot_end_before_it_starts()
@@ -13,7 +14,7 @@ public class ArcTests
         var start = new DateOnly(2026, 8, 10);
 
         Assert.Throws<ArgumentException>(() =>
-            new Arc(Guid.NewGuid(), "Invalido", ArcType.Cut, start, start.AddDays(-1)));
+            new Arc(Guid.NewGuid(), "Invalido", TrainingGoal.FatLoss, start, start.AddDays(-1)));
     }
 
     [Fact]
