@@ -1,3 +1,4 @@
+using FitCodex.Domain.Clinical;
 using FitCodex.Domain.Energy;
 using FitCodex.Domain.Profiles;
 
@@ -35,7 +36,13 @@ public enum TargetConstraint
     UnmeasuredBaseline,
 
     /// <summary>El plazo pedido no alcanza para la meta a un ritmo seguro.</summary>
-    TimelineInfeasible
+    TimelineInfeasible,
+
+    /// <summary>Una condicion registrada prohibe la direccion energetica pedida.</summary>
+    ClinicallyForbiddenStance,
+
+    /// <summary>Una condicion registrada obliga a mantener la proteina en el piso.</summary>
+    ClinicallyCappedProtein
 }
 
 /// <summary>
@@ -94,5 +101,20 @@ public sealed record TargetSet
 
     public bool RequiresProfessionalReview =>
         Constraints.Contains(TargetConstraint.EssentialFatFloor)
-        || Constraints.Contains(TargetConstraint.MetabolicFloor);
+        || Constraints.Contains(TargetConstraint.MetabolicFloor)
+        || Constraints.Contains(TargetConstraint.ClinicallyForbiddenStance)
+        || Constraints.Contains(TargetConstraint.ClinicallyCappedProtein)
+        || ClinicalClearance == PrescriptionClearance.RequiresReview;
+
+    /// <summary>
+    /// Que dijo el screening clinico. <c>Full</c> cuando no hay nada
+    /// registrado que restrinja.
+    /// </summary>
+    public PrescriptionClearance ClinicalClearance { get; init; } = PrescriptionClearance.Full;
+
+    /// <summary>
+    /// Por que el screening restringio, en texto legible. Vacio cuando no
+    /// restringio nada.
+    /// </summary>
+    public IReadOnlyList<string> ClinicalReasons { get; init; } = [];
 }

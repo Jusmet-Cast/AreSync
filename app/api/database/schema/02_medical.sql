@@ -158,6 +158,73 @@ CREATE TABLE medical.AnthropometricReading (
 );
 GO
 
+-- Condiciones de salud que cambian lo que el sistema puede prescribir.
+--
+-- No es un diagnostico: es lo declarado por el usuario en el onboarding, lo
+-- cargado por un profesional, o lo que se desprende de un registro de MedLog.
+-- El motor de targets lee esto ANTES de prescribir, igual que el protocolo de
+-- ATLAS lee una lesion antes de proponer carga.
+CREATE TABLE medical.ClinicalFlag (
+    Id              UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_ClinicalFlag_Id DEFAULT NEWID(),
+    UserId          UNIQUEIDENTIFIER NOT NULL,
+
+    Condition       VARCHAR(40)      NOT NULL
+        CONSTRAINT CK_ClinicalFlag_Condition CHECK (Condition IN (
+            'pregnancy', 'breastfeeding', 'eating_disorder',
+            'chronic_kidney_disease', 'diabetes_type_1', 'diabetes_type_2',
+            'cardiovascular_disease', 'thyroid_disorder',
+            'hypertension_uncontrolled', 'musculoskeletal_injury', 'other'
+        )),
+
+    -- De donde salio. Lo declarado por el usuario y lo cargado por un
+    -- profesional no pesan igual, pero ninguno se ignora.
+    Source          VARCHAR(20)      NOT NULL
+        CONSTRAINT CK_ClinicalFlag_Source CHECK (Source IN (
+            'self_declared', 'medical_record', 'professional'
+        )),
+
+    -- Origen concreto cuando salio de un registro de MedLog.
+    MedLogEntryId   UNIQUEIDENTIFIER NULL,
+
+    Detail          VARCHAR(MAX)     NULL,
+    RecordedOn      DATE             NULL,
+
+    -- Un antecedente resuelto no se borra: sigue pidiendo revision
+    -- profesional aunque ya no bloquee.
+    IsActive        BIT              NOT NULL CONSTRAINT DF_ClinicalFlag_IsActive DEFAULT 1,
+
+    CreatedAt       DATETIME2        NOT NULL CONSTRAINT DF_ClinicalFlag_CreatedAt DEFAULT SYSUTCDATETIME(),
+
+    CONSTRAINT PK_ClinicalFlag PRIMARY KEY (Id),
+    CONSTRAINT FK_ClinicalFlag_User FOREIGN KEY (UserId) REFERENCES core.[User](Id),
+    CONSTRAINT FK_ClinicalFlag_MedLogEntry FOREIGN KEY (MedLogEntryId) REFERENCES medical.MedLogEntry(Id)
+);
+GO
+
+CREATE INDEX IX_ClinicalFlag_User_Active
+    ON medical.ClinicalFlag (UserId)
+    WHERE IsActive = 1;
+GO
+
+-- Constancia de que el usuario declaro su estado de salud y acepto que el
+-- sistema prescriba sobre esa base. Se guarda la fecha y la version del
+-- formulario: un deslinde sirve si se puede probar que se mostro, y cual.
+CREATE TABLE medical.HealthDeclaration (
+    Id                  UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_HealthDeclaration_Id DEFAULT NEWID(),
+    UserId              UNIQUEIDENTIFIER NOT NULL,
+    DeclaredAt          DATETIME2        NOT NULL CONSTRAINT DF_HealthDeclaration_DeclaredAt DEFAULT SYSUTCDATETIME(),
+    FormVersion         VARCHAR(20)      NOT NULL,
+    AcknowledgedHonesty BIT              NOT NULL,
+
+    -- Una declaracion envejece: a los 6 meses se vuelve a preguntar, porque
+    -- una condicion nueva no avisa sola.
+    ValidUntil          DATE             NULL,
+
+    CONSTRAINT PK_HealthDeclaration PRIMARY KEY (Id),
+    CONSTRAINT FK_HealthDeclaration_User FOREIGN KEY (UserId) REFERENCES core.[User](Id)
+);
+GO
+
 -- Estimado visual / bioimpedancia de bascula: casi todo vacio a proposito.
 -- `PendingNote` es el campo donde el sistema declara que falta medir para
 -- poder calcular el resto, en vez de dejar un hueco mudo.

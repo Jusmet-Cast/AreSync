@@ -1,3 +1,4 @@
+using FitCodex.Domain.Clinical;
 using FitCodex.Domain.Energy;
 using FitCodex.Domain.Goals;
 using FitCodex.Domain.Profiles;
@@ -69,7 +70,40 @@ public static class TargetEngine
     private const decimal MinimumIntakeAsBmrMultiple = 1.0m;
 
     public static TargetSet Derive(BodyComposition baseline, ObjectiveRequest request, DateOnly today) =>
-        Derive(baseline, request, today, observedTdee: null);
+        Derive(baseline, request, today, observedTdee: null, screening: null);
+
+    public static TargetSet Derive(
+        BodyComposition baseline,
+        ObjectiveRequest request,
+        DateOnly today,
+        TdeeEstimate? observedTdee) =>
+        Derive(baseline, request, today, observedTdee, screening: null);
+
+    /// <summary>
+    /// Deriva targets habiendo revisado antes el historial clinico.
+    ///
+    /// Lanza si el screening bloqueo la prescripcion nutricional: en ese caso
+    /// no hay target que devolver, y devolver uno "por las dudas" seria
+    /// exactamente el daño que el screening existe para evitar. Quien llama
+    /// tiene que consultar <see cref="ClinicalScreeningResult.AllowsAutomaticNutrition"/>
+    /// primero y ofrecer acompañamiento sin prescripcion.
+    /// </summary>
+    public static TargetSet DeriveScreened(
+        BodyComposition baseline,
+        ObjectiveRequest request,
+        DateOnly today,
+        ClinicalScreeningResult screening,
+        TdeeEstimate? observedTdee = null)
+    {
+        if (!screening.AllowsAutomaticNutrition)
+        {
+            throw new InvalidOperationException(
+                "El historial clinico bloquea la prescripcion nutricional automatica. " +
+                "Motivos: " + string.Join(" ", screening.Reasons));
+        }
+
+        return Derive(baseline, request, today, observedTdee, screening);
+    }
 
     /// <summary>
     /// <paramref name="observedTdee"/> es el gasto derivado de la evidencia
@@ -77,11 +111,12 @@ public static class TargetEngine
     /// es confiable, reemplaza al multiplicador de actividad: la tendencia de
     /// su propio peso contra lo que realmente comio le gana a cualquier tabla.
     /// </summary>
-    public static TargetSet Derive(
+    private static TargetSet Derive(
         BodyComposition baseline,
         ObjectiveRequest request,
         DateOnly today,
-        TdeeEstimate? observedTdee)
+        TdeeEstimate? observedTdee,
+        ClinicalScreeningResult? screening)
     {
         var constraints = new List<TargetConstraint>();
 
@@ -89,6 +124,19 @@ public static class TargetEngine
         {
             constraints.Add(TargetConstraint.UnmeasuredBaseline);
         }
+
+        // El historial clinico puede prohibir la direccion que el usuario
+        // pidio. Se cae a mantenimiento en vez de rechazar el pedido: el
+        // usuario sigue teniendo targets utiles para acompañarlo, solo que
+        // sin empujarlo hacia donde su condicion no permite.
+        var effectiveRequest = request;
+        if (screening is not null && screening.ForbiddenStances.Contains(request.ResolvedStance))
+        {
+            effectiveRequest = request with { Stance = EnergyStance.Maintenance };
+            constraints.Add(TargetConstraint.ClinicallyForbiddenStance);
+        }
+
+        request = effectiveRequest;
 
         var formulaMaintenance = Math.Round(
             baseline.BasalMetabolicRateKcal * request.ActivityLevel.Multiplier(), 0);
@@ -112,6 +160,15 @@ public static class TargetEngine
         }
 
         var protein = ProteinTarget(baseline, request.Goal);
+
+        // Patologia renal y similares: la proteina se sostiene en el piso del
+        // rango, no en el techo, aunque el objetivo pediria subirla.
+        if (screening?.CapProtein == true)
+        {
+            protein = new TargetRange(protein.Min, protein.Min);
+            constraints.Add(TargetConstraint.ClinicallyCappedProtein);
+        }
+
         var fat = FatTarget(targetKcal);
         var carbs = CarbTarget(targetKcal, protein, fat);
 
@@ -152,6 +209,8 @@ public static class TargetEngine
 
             BaselineMethod = baseline.Method,
             Constraints = constraints,
+            ClinicalClearance = screening?.NutritionClearance ?? PrescriptionClearance.Full,
+            ClinicalReasons = screening?.Reasons ?? [],
             RecalculateAfter = today.AddDays(28)
         };
     }

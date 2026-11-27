@@ -17,6 +17,49 @@ Tests que fijan cada comportamiento: `tests/FitCodex.Domain.Tests/TargetEngineTe
 
 ---
 
+## 0. Screening clínico — se corre ANTES de todo lo demás
+
+El motor no prescribe sin haber revisado el historial. Tres fuentes, ninguna
+descartada: lo que el usuario declaró en el onboarding, lo que está registrado
+en MedLog, y las restricciones biomecánicas cargadas.
+
+Es la generalización de algo que el sistema de un solo usuario ya hacía: ATLAS
+no inventa la restricción de cadera, la lee del historial, y FORGE recorta en
+consecuencia. Lo mismo, para cualquier condición y cualquier usuario.
+
+| Condición | Nutrición | Entrenamiento | Efecto concreto |
+| --- | --- | --- | --- |
+| Embarazo | **Bloqueado** | Revisión | Prohíbe déficit |
+| Lactancia | Revisión | Revisión | Prohíbe déficit |
+| Trastorno de conducta alimentaria | **Bloqueado** | Revisión | Prohíbe déficit |
+| Enfermedad renal crónica | Revisión | — | Proteína fijada al piso del rango |
+| Diabetes 1 y 2 | Revisión | — | Carbos requieren coordinación médica |
+| Enfermedad cardiovascular | Revisión | **Bloqueado** | — |
+| Hipertensión no controlada | Revisión | **Bloqueado** | — |
+| Trastorno tiroideo | Revisión | Revisión | — |
+| Lesión musculoesquelética | — | Revisión | Limita patrones de movimiento |
+| **Menor de 18 años** | **Bloqueado** | Revisión | El crecimiento manda |
+
+**[GENERALIZADO]** — toda esta tabla. **Es el punto que más necesita firma
+profesional de todo el sistema:** es la diferencia entre una app que acompaña
+y una que le da un plan de déficit a una embarazada.
+
+Reglas de combinación:
+- Entre dos condiciones **gana siempre la más restrictiva**, sin importar el
+  orden en que se evalúen.
+- Un antecedente **resuelto** (`IsActive = 0`) deja de bloquear pero no se
+  borra del historial.
+- Cuando una condición prohíbe la dirección energética pedida, el sistema
+  **cae a mantenimiento** en vez de rechazar el pedido: el usuario sigue
+  teniendo targets útiles, solo que sin el empuje hacia donde no puede ir.
+
+**Bloqueado no significa app inutilizable.** Significa que no hay prescripción
+automática: el acompañamiento (recetas, sustitutos de ejercicio, registro,
+qué comer con lo que hay en la despensa) sigue funcionando. Es la distinción
+entre prescribir y acompañar.
+
+---
+
 ## 1. Antes de fijar cualquier target
 
 El sistema **no fija targets sin un levantamiento de composición corporal**.
@@ -243,10 +286,15 @@ composición de hace tres meses describe a una persona que ya no existe.
    donde la literatura suele permitir ritmos mayores al inicio?
 3. ¿La proteína sobre masa magra debería tener un techo absoluto además del
    relativo?
-4. ¿Qué condiciones deberían **bloquear** la derivación automática y exigir
-   derivación a consulta? (embarazo, trastornos de conducta alimentaria,
-   diabetes, patología renal, menores de edad.)
-   **Hoy el sistema no contempla ninguna de estas — es el hueco más grande.**
+4. La tabla de condiciones de la sección 0: ¿está bien el corte entre
+   bloquear, pedir revisión y dejar pasar? ¿Falta alguna condición?
+   Puntos donde dudo especialmente:
+   - ¿Lactancia debería bloquear igual que embarazo, o alcanza con prohibir
+     el déficit?
+   - ¿Diabetes tipo 2 merece el mismo tratamiento que tipo 1?
+   - ¿18 años es el corte correcto, o debería depender del desarrollo?
+   - Un antecedente de TCA resuelto hace años: ¿sigue siendo motivo de
+     revisión de por vida?
 5. ¿El rango de superávit (+5% a +15%) es razonable o debería acotarse según
    experiencia de entrenamiento?
 
@@ -254,6 +302,14 @@ composición de hace tres meses describe a una persona que ya no existe.
 
 ## Lo que este motor todavía NO hace
 
+- **El formulario de onboarding** que alimenta el screening. El dominio ya lo
+  consume (`ClinicalScreening`) y la base ya tiene dónde guardarlo
+  (`medical.ClinicalFlag`, `medical.HealthDeclaration`), pero la pantalla que
+  lo pregunta no existe.
+- **Detección de patrones de riesgo.** La autodeclaración falla justo en TCA,
+  donde ocultarlo es parte del cuadro. Ningún formulario resuelve eso; haría
+  falta detectar restricción extrema sostenida o pesajes compulsivos y
+  escalar. No está hecho.
 - **Periodización de carbos** por día de entreno vs descanso.
 - **Ajuste por carga de entrenamiento** del día (NUTRISYNC Paso 6: Load > 130 →
   TDEE +150–200 kcal).
