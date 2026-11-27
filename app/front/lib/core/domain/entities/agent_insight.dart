@@ -47,7 +47,7 @@ class RecoveryInsight extends AgentInsight {
     required this.iraScore,
     required this.iraEstado,
     required this.recomendacionSesion,
-    required this.prioridadSueño,
+    required this.prioridadSueno,
     this.protocoloRecuperacion,
     this.notaNutricional,
     required super.flags,
@@ -58,7 +58,7 @@ class RecoveryInsight extends AgentInsight {
   final int iraScore;
   final FlagLevel iraEstado;
   final String recomendacionSesion;
-  final FlagLevel prioridadSueño;
+  final FlagLevel prioridadSueno;
   final String? protocoloRecuperacion;
   final String? notaNutricional;
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_typography.dart';
 import '../../domain/entities/working_set.dart';
@@ -46,7 +46,7 @@ class _SessionPageState extends State<SessionPage> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: <Widget>[
           Text('Pull · ejercicio 3 de 6',
-              style: TextStyle(fontSize: 12, color: colores.onSurfaceVariant)),
+              style: TextStyle(fontSize: 12, color: colores.onSurfaceVariant),),
           const SizedBox(height: 10),
           Text('Jalon al pecho', style: texto.headlineMedium),
           const SizedBox(height: 6),
@@ -90,7 +90,7 @@ class _SessionPageState extends State<SessionPage> {
                     ListTile(
                       dense: true,
                       leading: Text('${s.numero}',
-                          style: TextStyle(color: colores.onSurfaceVariant)),
+                          style: TextStyle(color: colores.onSurfaceVariant),),
                       title: Text(
                         '${s.pesoKg.toStringAsFixed(1)} kg × ${s.repeticiones}',
                         style: AppTypography.tabular(size: 14),

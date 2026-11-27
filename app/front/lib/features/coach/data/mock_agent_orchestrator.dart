@@ -42,7 +42,7 @@ class MockAgentOrchestrator implements AgentOrchestrator {
         recomendacionSesion: iraEstado == FlagLevel.info
             ? 'Sesion completa segun plan.'
             : 'Completa el plan pero baja un 10-15% la intensidad.',
-        prioridadSueño: FlagLevel.amarillo,
+        prioridadSueno: FlagLevel.amarillo,
         protocoloRecuperacion: 'Target de sueño: acostarse antes de las 00:30.',
         flags: const <AgentFlag>[],
         generadoEn: ahora,

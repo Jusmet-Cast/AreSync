@@ -15,14 +15,15 @@ pubspec.lock
 .vscode/
 *.iml
 
-# Plataformas (se regeneran con `flutter create .`)
-android/.gradle/
-android/local.properties
-android/key.properties
-ios/Pods/
-ios/.symlinks/
-ios/Flutter/Flutter.framework
-ios/Flutter/Generated.xcconfig
+# Plataformas: se regeneran enteras con
+#   flutter create . --platforms=android,ios,web --org com.jusmet
+# No se versionan para que el repo no cargue el andamiaje de cada plataforma.
+android/
+ios/
+web/
+windows/
+linux/
+macos/
 
 # Secretos: nunca
 *.jks

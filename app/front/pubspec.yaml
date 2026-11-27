@@ -41,6 +41,7 @@ dependencies:
   # leemos de ahi. Ver core/domain/ports/telemetry_source.dart
   health: ^11.0.0
 
+  material_ui: ^0.0.1
   path: ^1.9.0
   path_provider: ^2.1.0
   sqlite3_flutter_libs: ^0.5.0

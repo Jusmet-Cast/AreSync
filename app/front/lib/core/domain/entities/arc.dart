@@ -80,7 +80,7 @@ class ArcGoals {
     this.proteinaMaxG,
     this.pasosObjetivo,
     this.sleepScoreObjetivo,
-    this.sueñoOnsetObjetivo,
+    this.suenoOnsetObjetivo,
     this.vo2MaxObjetivo,
     this.vitalityScoreObjetivo,
   });
@@ -97,7 +97,7 @@ class ArcGoals {
 
   /// Texto libre ("00:00 regular") y no DateTime: es un habito objetivo, no
   /// un instante. Asi lo guarda Notion y asi se le muestra al usuario.
-  final String? sueñoOnsetObjetivo;
+  final String? suenoOnsetObjetivo;
   final double? vo2MaxObjetivo;
   final double? vitalityScoreObjetivo;
 

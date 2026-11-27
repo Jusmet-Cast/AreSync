@@ -51,10 +51,10 @@ class UserProfile {
     if (nacimiento == null) return null;
     final DateTime hoy = DateTime.now();
     int edad = hoy.year - nacimiento.year;
-    final bool todaviaNoCumplioEsteAño =
+    final bool todaviaNoCumplioEsteAno =
         hoy.month < nacimiento.month ||
             (hoy.month == nacimiento.month && hoy.day < nacimiento.day);
-    if (todaviaNoCumplioEsteAño) edad--;
+    if (todaviaNoCumplioEsteAno) edad--;
     return edad;
   }
 

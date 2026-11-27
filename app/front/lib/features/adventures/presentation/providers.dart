@@ -9,8 +9,8 @@ final Provider<AdventureRepository> adventureRepositoryProvider =
 
 final FutureProvider<List<Adventure>> misAventurasProvider =
     FutureProvider<List<Adventure>>(
-        (Ref ref) => ref.watch(adventureRepositoryProvider).misAventuras());
+        (Ref ref) => ref.watch(adventureRepositoryProvider).misAventuras(),);
 
 final FutureProvider<List<Adventure>> eventosDeComunidadProvider =
     FutureProvider<List<Adventure>>(
-        (Ref ref) => ref.watch(adventureRepositoryProvider).eventosDeComunidad());
+        (Ref ref) => ref.watch(adventureRepositoryProvider).eventosDeComunidad(),);

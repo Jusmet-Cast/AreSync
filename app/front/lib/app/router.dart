@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/adventures/presentation/pages/adventures_page.dart';
@@ -24,7 +24,7 @@ final GoRouter appRouter = GoRouter(
   routes: <RouteBase>[
     StatefulShellRoute.indexedStack(
       builder: (BuildContext context, GoRouterState state,
-              StatefulNavigationShell shell) =>
+              StatefulNavigationShell shell,) =>
           _ShellScaffold(shell: shell),
       branches: <StatefulShellBranch>[
         StatefulShellBranch(
