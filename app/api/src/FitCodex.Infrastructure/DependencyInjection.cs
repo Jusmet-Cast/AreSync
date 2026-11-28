@@ -1,4 +1,5 @@
 using FitCodex.Application.Arcs;
+using FitCodex.Application.Onboarding;
 using FitCodex.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -21,6 +22,12 @@ public static class DependencyInjection
         services.AddDbContext<FitCodexDbContext>(options => options.UseSqlServer(connectionString));
         services.AddScoped<IArcRepository, ArcRepository>();
         services.AddScoped<GetActiveArcHandler>();
+        services.AddScoped<CompleteOnboardingHandler>();
+
+        // BuildClinicalProfileHandler NO se registra todavia: depende de
+        // IClinicalHistoryRepository, que no tiene implementacion. Registrarlo
+        // ahora fallaria recien al resolverse, en runtime, que es el peor
+        // momento para enterarse.
 
         return services;
     }

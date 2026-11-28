@@ -174,7 +174,9 @@ public static class TargetEngine
 
         var weeklyChange = Math.Round(offset * 7m / 7700m, 3);
 
-        if (request.DesiredWeeks is { } weeks && request.TargetWeightKg is { } goalWeight)
+        // weeks > 0 no es defensa paranoica: un plazo de cero semanas llega
+        // desde un formulario y dividia por cero.
+        if (request.DesiredWeeks is { } weeks && weeks > 0 && request.TargetWeightKg is { } goalWeight)
         {
             var requiredWeekly = (goalWeight - baseline.WeightKg) / weeks;
 
